@@ -24,3 +24,31 @@
 - CGNAT: the ISP adds a second NAT. I detected it by comparing the router's WAN IP (inside 100.64.0.0/10) with the public IP (different). So port forwarding can't work for me; internet play would need a Steam relay or a cloud dedicated server.
 - Result: LAN play is unaffected. A friend on the internet can't reach my PC because the packet is dropped at the ISP's NAT or router, before it reaches the Windows firewall.
 - PowerShell commands are Verb-Noun with -Parameters; Get-Help and -WhatIf help me explore safely.
+
+# Session 4 – Seeing packets in Wireshark
+
+## What Wireshark is
+A tool that shows the network packets going to and from my PC.
+
+## Lab 1 – Ping (ICMP)
+- Pinged my router and saw 4 requests and 4 replies.
+- Each ping carried 32 bytes of filler data (`abcd...`).
+- A packet is wrapped in layers: Ethernet → IP → ICMP → data.
+
+## Lab 2 – UDP
+- Sent `hello from PC` to my router on UDP port 7777.
+- Filter used: `udp.port == 7777`
+- Windows picked the source port; I chose the destination port.
+- The text was readable because it was not encrypted.
+- The router replied "Port unreachable": nothing was listening on 7777.
+
+## Lab 3 – TCP
+- Connected to my router on port 80 with `Test-NetConnection`.
+- Connect: SYN → SYN, ACK → ACK
+- Close: FIN, ACK → FIN, ACK → ACK
+- No data was sent; it only tested the connection.
+
+## What I learned
+- UDP sends without connecting first. TCP connects first.
+- Nothing in Wireshark: the problem is on the way to my PC.
+- Packet arrives but no response: check my PC's firewall, then the game.
